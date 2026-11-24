@@ -1,0 +1,55 @@
+{
+  "version": "11.17.0",
+  "description": "Low-code application development platform",
+  "homepage": "https://www.mendix.com/studio-pro/",
+  "license": "Proprietary",
+  "architecture": {
+    "64bit": {
+      "url": "https://artifacts.rnd.mendix.com/modelers/Mendix-11.17.0-User-x64-Setup.exe",
+      "hash": "f93582a6d5c5892ac8dda68e6f007e9f4dbeae1bbd671ef919c3658fe5662d9d"
+    },
+    "arm64": {
+      "url": "https://artifacts.rnd.mendix.com/modelers/Mendix-11.17.0-User-arm64-Setup.exe",
+      "hash": "2273f94615a159a94a2179ffb169d3e2953a561e011e5bd335c66c0d42e720ee"
+    }
+  },
+  "pre_install": [
+    "$installerPath = Get-ChildItem \"$dir\\Mendix-*-User-*.exe\" | Select-Object -First 1 -ExpandProperty FullName",
+    "if ($installerPath) {",
+    "  Write-Host \"Running Mendix installer...\" -ForegroundColor Cyan",
+    "  Start-Process -Wait -FilePath $installerPath -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'",
+    "  Write-Host \"Installation complete\" -ForegroundColor Green",
+    "} else {",
+    "  Write-Host \"Installer not found\" -ForegroundColor Red",
+    "  exit 1",
+    "}"
+  ],
+  "post_install": [
+    "$installPath = \"$env:LOCALAPPDATA\\Programs\\Mendix\"",
+    "$versionDir = Get-ChildItem $installPath -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '11.17.0*' } | Select-Object -First 1",
+    "if ($versionDir) {",
+    "  Write-Host \"Mendix Studio Pro 11.17.0 installed successfully\" -ForegroundColor Green",
+    "  Write-Host \"Location: $installPath\\$($versionDir.Name)\" -ForegroundColor Cyan",
+    "  Write-Host \"Executable: $installPath\\$($versionDir.Name)\\modeler\\studiopro.exe\" -ForegroundColor Cyan",
+    "} else {",
+    "  Write-Host \"Warning: Could not verify Mendix installation\" -ForegroundColor Yellow",
+    "}"
+  ],
+  "uninstaller": {
+    "script": [
+      "$uninstallKey = Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '*Mendix*11.17.0*' } | Select-Object -First 1",
+      "if ($uninstallKey -and $uninstallKey.UninstallString) {",
+      "  $uninstallCmd = $uninstallKey.UninstallString -replace '\"',''",
+      "  if (Test-Path $uninstallCmd) {",
+      "    Write-Host \"Uninstalling Mendix Studio Pro 11.17.0...\" -ForegroundColor Cyan",
+      "    Start-Process -Wait -FilePath $uninstallCmd -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'",
+      "  }",
+      "}"
+    ]
+  },
+  "checkver": {
+    "url": "https://marketplace.mendix.com/link/studiopro/",
+    "jsonpath": "$.version"
+  },
+  "notes": "Mendix Studio Pro installs to %LOCALAPPDATA%\\Programs\\Mendix\\<version>. Multiple versions can coexist."
+}
